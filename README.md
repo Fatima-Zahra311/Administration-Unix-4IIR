@@ -1,19 +1,32 @@
-# TP2-Administration-Unix-GRUB2
 # TP 2 : Configuration du Boot Loader GRUB2
 
-**Module :** Administration Unix, 4IIR, EMSI  
-**Professeur :** M.Noreddine Abghour  
-**Étudiante :** Fatima-Zahra Mahraja  
-**Année :** 2026/2027  
-**Environnement :** Red Hat Enterprise Linux 9 (VMware Workstation), noyau 5.14.0-687.5.3.el9_8.x86_64
+| | |
+|---|---|
+| **Module** | Administration Unix, 4IIR, EMSI |
+| **Professeur** | M. Noreddine Abghour |
+| **Étudiante** | Fatima-Zahra Mahraja |
+| **Année** | 2026/2027 |
+| **Environnement** | Red Hat Enterprise Linux 9 (VMware Workstation), noyau `5.14.0-687.5.3.el9_8.x86_64` |
+
+---
+
+## Sommaire
+
+1. [Objectif du TP](#1-objectif-du-tp)
+2. [Structure du repository](#2-structure-du-repository)
+3. [Partie 1 : Découverte de GRUB2](#3-partie-1--découverte-de-grub2)
+4. [Partie 2 : Analyse de la configuration](#4-partie-2--analyse-de-la-configuration-de-grub2)
+5. [Partie 3 : Sauvegarde et modification](#5-partie-3--sauvegarde-et-modification-de-la-configuration)
+6. [Partie 4 : Réinitialisation du mot de passe root](#6-partie-4--réinitialisation-du-mot-de-passe-root)
+7. [Partie 5 : Protection de GRUB2 par mot de passe](#7-partie-5--protection-de-grub2-par-mot-de-passe)
+8. [Difficultés rencontrées](#8-difficultés-rencontrées)
+9. [Conclusion](#9-conclusion)
 
 ---
 
 ## 1. Objectif du TP
 
 L'objectif de ce TP est de comprendre le fonctionnement du gestionnaire de démarrage GRUB2 sous Red Hat Enterprise Linux 9 et d'apprendre à configurer ses principaux paramètres.
-
-Ce travail pratique permet de :
 
 - Identifier le mode de démarrage du système (BIOS ou UEFI).
 - Explorer les fichiers et les répertoires liés à GRUB2.
@@ -24,185 +37,110 @@ Ce travail pratique permet de :
 - Réinitialiser le mot de passe root à partir du mode de récupération.
 - Protéger l'accès à l'édition du menu GRUB2 par un mot de passe.
 
-## 2. Structure du repository
+---
 
-Le repository est organisé de la manière suivante :
+## 2. Structure du repository
 
 ```text
 TP2-Administration-Unix-GRUB2/
-│
 ├── captures/
-│   ├── Q2_Mode_Demarrage.png
-│   ├── Q3_Contenu_Boot.png
-│   ├── Q4_Versions_Kernel.png
-│   ├── Q1_Configuration_Default_Grub.png
-│   ├── Q2_Scripts_Grub_D.png
-│   ├── Q1_Sauvegarde_Configuration.png
-│   ├── Q2_Modification_Timeout.png
-│   ├── Q3_Modification_Grub_Default.png
-│   ├── Q4_Entrees_Personnalisees.png
-│   ├── Q5_Regeneration_Configuration_GRUB.png
-│   ├── Q6_Menu_GRUB_Au_Demarrage.png
-│   ├── Q2_Acces_Chroot.png
-│   ├── Q3_Reinitialisation_Mot_De_Passe.png
-│   ├── Q4_Autorelabel.png
-│   ├── Q1_Configuration_Mot_De_Passe_GRUB.png
-│   ├── Q2_Regeneration_GRUB_Securise.png
-│   ├── Q3_Test_Protection_GRUB.png
-│   └── Q4_Suppression_Protection_GRUB.png
-│
-├── configs/
-│   ├── grub.avant
-│   ├── grub.apres
-│   ├── 40_custom.avant
-│   ├── 40_custom.apres
-│   ├── grub.cfg.avant
-│   └── grub.cfg.apres
-│
-├── sorties/
-│   ├── 01-uname.txt
-│   ├── 02-kernels.txt
-│   ├── 03-ls-boot.txt
-│   ├── 04-grub-d.txt
-│   ├── 05-menuentries.txt
-│   ├── diff-grub.txt
-│   └── diff-40-custom.txt
-│
+│   ├── Partie1-Decouverte/
+│   ├── Partie2-Analyse/
+│   ├── Partie3-Modification/
+│   ├── Partie4-Reset-Root/
+│   └── Partie5-Securite-GRUB/
+├── configs/    (fichiers avant / après modification)
+├── sorties/    (résultats des commandes)
 └── README.md
 ```
-
-Le dossier `captures/` contient les preuves visuelles des différentes manipulations.
-
-Le dossier `configs/` contient les fichiers de configuration sauvegardés avant et après les modifications.
-
-Le dossier `sorties/` contient les résultats des commandes exécutées pendant le TP.
 
 ---
 
 ## 3. Partie 1 : Découverte de GRUB2
 
-### 3.1. Rôle de GRUB2
+### Question 1 : Rôle de GRUB2
 
-GRUB2 (GRand Unified Bootloader version 2) est un gestionnaire de démarrage qui permet de charger le noyau Linux et de lancer le système d'exploitation.
+GRUB2 (GRand Unified Bootloader version 2) est un gestionnaire de démarrage qui charge le noyau Linux et lance le système d'exploitation. Il intervient après le firmware BIOS ou UEFI et permet de choisir le système ou le noyau à démarrer.
 
-Il intervient après le firmware BIOS ou UEFI et permet notamment de choisir le système ou le noyau à démarrer.
-
-### 3.2. Identification du mode de démarrage
-
-Commande utilisée :
+### Question 2 : Identification du mode de démarrage
 
 ```bash
 [ -d /sys/firmware/efi ] && echo "Mode UEFI" || echo "Mode BIOS (Legacy)"
 ```
 
-**Résultat obtenu :**
+Résultat : `Mode UEFI`. Le système utilise donc le mode de démarrage UEFI.
 
-```text
-Mode UEFI
-```
+![Q2 - Mode de démarrage](captures/Partie1-Decouverte/Q2_Mode_Demarrage.png)
 
-Le système utilise donc le mode de démarrage UEFI.
-
-![Identification du mode de démarrage](captures/Q2_Mode_Demarrage.png)
-
-### 3.3. Exploration des répertoires de démarrage
-
-Commandes utilisées :
+### Question 3 : Exploration des répertoires de démarrage
 
 ```bash
 ls -l /boot
 ls -l /boot/grub2
 ```
 
-Le répertoire `/boot` contient notamment :
+`/boot` contient les noyaux (`vmlinuz`), les images initramfs et le répertoire `loader/entries` (entrées BLS). `/boot/grub2` contient `grub.cfg` et `grubenv`. Sous RHEL 9, la configuration principale est `/boot/grub2/grub.cfg`, et `/boot/efi/EFI/redhat/grub.cfg` sert de relais vers celle-ci.
 
-- Les fichiers du noyau Linux (`vmlinuz`).
-- Les images initramfs.
-- Les fichiers nécessaires au démarrage du système.
-- Le répertoire `loader/entries` contenant les entrées BLS.
+![Q3 - Contenu de /boot](captures/Partie1-Decouverte/Q3_Contenu_Boot.png)
 
-Le répertoire `/boot/grub2` contient les fichiers de configuration de GRUB2, notamment `grub.cfg` et `grubenv`.
-
-Sous RHEL 9, la configuration principale générée est `/boot/grub2/grub.cfg`. Le fichier situé dans `/boot/efi/EFI/redhat/grub.cfg` sert de relais vers cette configuration.
-
-![Contenu de boot](captures/Q3_Contenu_Boot.png)
-
-### 3.4. Vérification de la version du noyau
-
-Commandes utilisées :
+### Question 4 : Version du noyau
 
 ```bash
 uname -r
 rpm -q kernel-core
 ```
 
-**Résultats obtenus :**
-
 ```text
 5.14.0-687.5.3.el9_8.x86_64
 kernel-core-5.14.0-687.5.3.el9_8.x86_64
 ```
 
-Les deux commandes confirment la version du noyau utilisée et le paquet kernel-core installé.
-
-![Version du noyau](captures/Q4_Versions_Kernel.png)
+![Q4 - Version du noyau](captures/Partie1-Decouverte/Q4_Versions_Kernel.png)
 
 ---
 
 ## 4. Partie 2 : Analyse de la configuration de GRUB2
 
-### 4.1. Consultation du fichier /etc/default/grub
-
-Commande utilisée :
+### Question 1 : Fichier `/etc/default/grub`
 
 ```bash
 cat /etc/default/grub
 ```
 
-Ce fichier contient les principaux paramètres de configuration du démarrage.
-
-Quelques paramètres importants :
-
 | Paramètre | Rôle |
 |---|---|
-| GRUB_TIMEOUT | Durée d'attente avant le démarrage automatique. |
-| GRUB_DEFAULT | Entrée sélectionnée par défaut dans le menu. |
-| GRUB_DISABLE_SUBMENU | Contrôle l'affichage des sous-menus. |
-| GRUB_TERMINAL_OUTPUT | Définit le terminal utilisé par GRUB. |
-| GRUB_CMDLINE_LINUX | Paramètres transmis au noyau Linux. |
-| GRUB_DISABLE_RECOVERY | Contrôle les entrées de récupération. |
-| GRUB_ENABLE_BLSCFG | Active l'utilisation de Boot Loader Specification (BLS). |
+| `GRUB_TIMEOUT` | Durée d'attente avant le démarrage automatique. |
+| `GRUB_DEFAULT` | Entrée sélectionnée par défaut dans le menu. |
+| `GRUB_DISABLE_SUBMENU` | Contrôle l'affichage des sous-menus. |
+| `GRUB_TERMINAL_OUTPUT` | Terminal utilisé par GRUB. |
+| `GRUB_CMDLINE_LINUX` | Paramètres transmis au noyau Linux. |
+| `GRUB_DISABLE_RECOVERY` | Contrôle les entrées de récupération. |
+| `GRUB_ENABLE_BLSCFG` | Active la Boot Loader Specification (BLS). |
 
-![Configuration initiale de GRUB](captures/Q1_Configuration_Default_Grub.png)
+![Q1 - Configuration initiale de GRUB](captures/Partie2-Analyse/Q1_Configuration_Default_Grub.png)
 
-### 4.2. Exploration du répertoire /etc/grub.d
-
-Commande utilisée :
+### Question 2 : Répertoire `/etc/grub.d`
 
 ```bash
 ls -l /etc/grub.d/
 ```
 
-Ce répertoire contient des scripts exécutés lors de la génération de la configuration GRUB2.
-
 | Script | Description |
 |---|---|
-| 00_header | Génère les informations générales de GRUB. |
-| 01_users | Gère les utilisateurs et les paramètres d'accès. |
-| 10_linux | Génère les entrées liées au noyau Linux. |
-| 30_uefi-firmware | Ajoute l'entrée permettant d'accéder aux paramètres UEFI. |
-| 40_custom | Permet d'ajouter des entrées personnalisées. |
-| 41_custom | Permet de gérer des entrées personnalisées supplémentaires. |
+| `00_header` | Informations générales de GRUB. |
+| `01_users` | Utilisateurs et paramètres d'accès. |
+| `10_linux` | Entrées liées au noyau Linux. |
+| `30_uefi-firmware` | Entrée d'accès aux paramètres UEFI. |
+| `40_custom` | Entrées personnalisées. |
+| `41_custom` | Entrées personnalisées supplémentaires. |
 
-![Scripts du répertoire grub.d](captures/Q2_Scripts_Grub_D.png)
+![Q2 - Scripts de grub.d](captures/Partie2-Analyse/Q2_Scripts_Grub_D.png)
 
 ---
 
-## 5. Partie 3 : Sauvegarde et modification de la configuration GRUB2
+## 5. Partie 3 : Sauvegarde et modification de la configuration
 
-### 5.1. Sauvegarde des fichiers de configuration
-
-Avant toute modification, les fichiers suivants ont été sauvegardés :
+### Question 1 : Sauvegarde des fichiers
 
 ```bash
 sudo cp -p /etc/default/grub /root/grub.default.bak
@@ -210,39 +148,35 @@ sudo cp -p /etc/grub.d/40_custom /root/40_custom.bak
 sudo cp -p /boot/grub2/grub.cfg /root/grub.cfg.bak
 ```
 
-Ces sauvegardes permettent de conserver les configurations initiales et de comparer les changements effectués.
+![Q1 - Sauvegarde des fichiers](captures/Partie3-Modification/Q1_Sauvegarde_Configuration.png)
 
-![Sauvegarde des fichiers](captures/Q1_Sauvegarde_Configuration.png)
+### Question 2 : Modification du délai (timeout)
 
-### 5.2. Modification du fichier /etc/default/grub
-
-Les paramètres suivants ont été modifiés :
+Dans `/etc/default/grub` :
 
 ```bash
 GRUB_TIMEOUT=10
 GRUB_TIMEOUT_STYLE=menu
+```
+
+- `GRUB_TIMEOUT=10` : 10 secondes avant le démarrage automatique.
+- `GRUB_TIMEOUT_STYLE=menu` : affiche le menu GRUB au démarrage.
+
+![Q2 - Modification du timeout](captures/Partie3-Modification/Q2_Modification_Timeout.png)
+
+### Question 3 : Modification de `GRUB_DEFAULT`
+
+```bash
 GRUB_DEFAULT=0
 ```
 
-Explication :
+> Le TP demandait la valeur `1` (deuxième entrée). Dans cet environnement, elle sélectionnait l'entrée de récupération (rescue). La valeur finale a donc été réglée sur `0` pour conserver le démarrage normal de Red Hat.
 
-- `GRUB_TIMEOUT=10` : définit un délai de 10 secondes avant le démarrage automatique.
-- `GRUB_TIMEOUT_STYLE=menu` : permet d'afficher le menu GRUB pendant le démarrage.
-- `GRUB_DEFAULT=0` : sélectionne la première entrée comme entrée par défaut.
+![Q3 - Modification de GRUB_DEFAULT](captures/Partie3-Modification/Q3_Modification_Grub_Default.png)
 
-**Remarque concernant GRUB_DEFAULT :**
+### Question 4 : Entrées personnalisées
 
-Le TP demandait initialement la valeur `1` pour sélectionner la deuxième entrée. Cependant, dans l'environnement utilisé, cette valeur sélectionnait l'entrée de récupération (rescue). Pour conserver le démarrage normal de Red Hat, la valeur finale a donc été réglée sur `0`.
-
-![Modification du timeout](captures/Q2_Modification_Timeout.png)
-
-![Modification de GRUB_DEFAULT](captures/Q3_Modification_Grub_Default.png)
-
-### 5.3. Ajout des entrées personnalisées
-
-Le fichier `/etc/grub.d/40_custom` a été modifié pour ajouter deux entrées personnalisées au menu GRUB2.
-
-Code ajouté :
+Ajout dans `/etc/grub.d/40_custom` :
 
 ```bash
 menuentry "Redemarrer" {
@@ -256,218 +190,136 @@ menuentry "Arreter le systeme" {
 }
 ```
 
-Description :
+![Q4 - Entrées personnalisées](captures/Partie3-Modification/Q4_Entrees_Personnalisees.png)
 
-- **Redemarrer** : permet de redémarrer le système.
-- **Arreter le systeme** : permet d'arrêter le système.
-
-![Ajout des entrées personnalisées](captures/Q4_Entrees_Personnalisees.png)
-
-### 5.4. Régénération de la configuration GRUB2
-
-Après les modifications, la configuration a été régénérée avec la commande :
+### Question 5 : Régénération de la configuration
 
 ```bash
 sudo grub2-mkconfig -o /boot/grub2/grub.cfg
 ```
 
-Cette commande génère un nouveau fichier `grub.cfg` à partir des paramètres de `/etc/default/grub` et des scripts présents dans `/etc/grub.d/`.
+Génère un nouveau `grub.cfg` à partir de `/etc/default/grub` et des scripts de `/etc/grub.d/`.
 
-![Régénération de GRUB](captures/Q5_Regeneration_Configuration_GRUB.png)
+![Q5 - Régénération de GRUB](captures/Partie3-Modification/Q5_Regeneration_Configuration_GRUB.png)
 
-### 5.5. Vérification du menu GRUB2
+### Question 6 : Vérification du menu au démarrage
 
-Après le redémarrage, le menu GRUB2 a été vérifié.
+Après redémarrage, les entrées `Redemarrer` et `Arreter le systeme` sont présentes dans le menu GRUB2.
 
-Les entrées personnalisées `Redemarrer` et `Arreter le systeme` sont présentes dans le menu.
+![Q6 - Menu GRUB au démarrage](captures/Partie3-Modification/Q6_Menu_GRUB_Au_Demarrage.png)
 
-![Menu GRUB au démarrage](captures/Q6_Menu_GRUB_Au_Demarrage.png)
-
-### 5.6. Comparaison des fichiers avant et après modification
-
-Les fichiers suivants ont été comparés :
-
-- `grub.avant` et `grub.apres`.
-- `40_custom.avant` et `40_custom.apres`.
-
-Commandes utilisées :
+### Comparaison avant / après
 
 ```bash
 diff -u configs/grub.avant configs/grub.apres
 diff -u configs/40_custom.avant configs/40_custom.apres
 ```
 
-Les différences observées montrent notamment :
+- `GRUB_TIMEOUT=5` devient `GRUB_TIMEOUT=10`.
+- `GRUB_DEFAULT=saved` devient `GRUB_DEFAULT=0`.
+- Ajout de `GRUB_TIMEOUT_STYLE=menu`.
+- Ajout des deux entrées personnalisées dans `40_custom`.
 
-- Le passage de `GRUB_TIMEOUT=5` à `GRUB_TIMEOUT=10`.
-- Le passage de `GRUB_DEFAULT=saved` à `GRUB_DEFAULT=0`.
-- L'ajout de `GRUB_TIMEOUT_STYLE=menu`.
-- L'ajout des deux entrées personnalisées dans `40_custom`.
-
-Les résultats détaillés sont enregistrés dans le dossier `sorties/`.
+Résultats détaillés : `sorties/diff-grub.txt` et `sorties/diff-40-custom.txt`.
 
 ---
 
 ## 6. Partie 4 : Réinitialisation du mot de passe root
 
-Cette partie consiste à réinitialiser le mot de passe du compte root à partir du mode de récupération GRUB2.
+### Question 1 : Modification des paramètres de démarrage
 
-### 6.1. Accès au mode de modification de GRUB
-
-Au démarrage, le menu GRUB2 a été affiché.
-
-La touche `e` a été utilisée pour modifier temporairement les paramètres de démarrage.
-
-Le paramètre suivant a été ajouté à la ligne du noyau :
+Dans le menu GRUB2, la touche `e` permet de modifier temporairement l'entrée. Le paramètre suivant est ajouté à la fin de la ligne du noyau, puis le démarrage est lancé avec `Ctrl + X` :
 
 ```text
 rd.break
 ```
 
-Ensuite, le démarrage a été lancé avec `Ctrl + X`.
-
-### 6.2. Accès à l'environnement chroot
-
-Les commandes suivantes ont été exécutées :
+### Question 2 : Accès à l'environnement chroot
 
 ```bash
 mount -o remount,rw /sysroot
 chroot /sysroot
 ```
 
-Explication :
+- `mount -o remount,rw /sysroot` : remonte le système de fichiers en lecture/écriture.
+- `chroot /sysroot` : donne accès au système installé.
 
-- `mount -o remount,rw /sysroot` : remonte le système de fichiers en mode lecture et écriture.
-- `chroot /sysroot` : permet d'accéder à l'environnement du système installé.
+![Q2 - Accès au chroot](captures/Partie4-Reset-Root/Q2_Acces_Chroot.png)
 
-![Accès à l'environnement chroot](captures/Q2_Acces_Chroot.png)
-
-### 6.3. Réinitialisation du mot de passe root
-
-La commande suivante a été utilisée :
+### Question 3 : Réinitialisation du mot de passe
 
 ```bash
 passwd
 ```
 
-Un nouveau mot de passe a été défini.
-
-Le système a confirmé la modification avec le message :
-
 ```text
 passwd: all authentication tokens updated successfully.
 ```
 
-![Réinitialisation du mot de passe](captures/Q3_Reinitialisation_Mot_De_Passe.png)
+![Q3 - Réinitialisation du mot de passe](captures/Partie4-Reset-Root/Q3_Reinitialisation_Mot_De_Passe.png)
 
-### 6.4. Application du réétiquetage SELinux
-
-La commande suivante a été exécutée :
+### Question 4 : Réétiquetage SELinux
 
 ```bash
 touch /.autorelabel
-```
-
-Ce fichier demande à SELinux de réappliquer les étiquettes de sécurité au prochain démarrage.
-
-Vérification :
-
-```bash
 ls -l /.autorelabel
 ```
 
-![Création du fichier autorelabel](captures/Q4_Autorelabel.png)
+SELinux réappliquera les étiquettes de sécurité au prochain démarrage. Deux `exit` successifs permettent ensuite de quitter le chroot et de poursuivre le démarrage.
 
-Enfin, les commandes `exit` ont été exécutées deux fois afin de quitter l'environnement chroot et de poursuivre le redémarrage du système.
+![Q4 - Fichier autorelabel](captures/Partie4-Reset-Root/Q4_Autorelabel.png)
 
 ---
 
 ## 7. Partie 5 : Protection de GRUB2 par mot de passe
 
-Cette partie consiste à protéger l'accès à la modification des entrées GRUB2.
-
-### 7.1. Configuration du mot de passe GRUB2
-
-La commande suivante a été exécutée avec les privilèges root :
+### Question 1 : Configuration du mot de passe GRUB2
 
 ```bash
 sudo -i
 grub2-setpassword
 ```
 
-Cette commande permet de définir un mot de passe pour protéger l'édition des entrées du menu GRUB2.
+Crée le fichier `/boot/grub2/user.cfg`, qui ne contient qu'une empreinte du mot de passe (ni le mot de passe ni l'empreinte ne sont affichés dans ce rapport).
 
-Le fichier suivant est créé :
+![Q1 - Mot de passe GRUB](captures/Partie5-Securite-GRUB/Q1_Configuration_Mot_De_Passe_GRUB.png)
 
-```text
-/boot/grub2/user.cfg
-```
-
-Ce fichier contient les informations de protection sous forme sécurisée. Le mot de passe et son empreinte ne sont pas affichés dans ce rapport.
-
-![Configuration du mot de passe GRUB](captures/Q1_Configuration_Mot_De_Passe_GRUB.png)
-
-### 7.2. Régénération de la configuration sécurisée
-
-La configuration GRUB2 a été régénérée :
+### Question 2 : Régénération de la configuration sécurisée
 
 ```bash
 grub2-mkconfig -o /boot/grub2/grub.cfg
 ```
 
-Cette étape permet de prendre en compte la configuration de protection.
+![Q2 - Régénération sécurisée](captures/Partie5-Securite-GRUB/Q2_Regeneration_GRUB_Securise.png)
 
-![Régénération de GRUB sécurisé](captures/Q2_Regeneration_GRUB_Securise.png)
+### Question 3 : Test de la protection
 
-### 7.3. Vérification de la protection
+Après redémarrage, la touche `e` sur une entrée demande une authentification, qui permet ensuite d'accéder à l'éditeur.
 
-Après le redémarrage, une tentative d'accès à l'édition d'une entrée GRUB2 a été effectuée avec la touche `e`.
+![Q3 - Test de la protection](captures/Partie5-Securite-GRUB/Q3_Test_Protection_GRUB.png)
 
-L'authentification a ensuite permis d'accéder à l'éditeur de configuration.
-
-![Test de la protection GRUB](captures/Q3_Test_Protection_GRUB.png)
-
-### 7.4. Suppression de la protection
-
-Pour supprimer la protection, la commande suivante a été exécutée en tant que root :
+### Question 4 : Suppression de la protection
 
 ```bash
 rm /boot/grub2/user.cfg
-```
-
-La suppression a été vérifiée avec :
-
-```bash
 ls -l /boot/grub2/user.cfg
 ```
 
-Le système a indiqué que le fichier n'existait plus.
+Le système indique que le fichier n'existe plus : la protection est supprimée.
 
-La protection configurée par ce fichier a donc été supprimée.
-
-![Suppression de la protection GRUB](captures/Q4_Suppression_Protection_GRUB.png)
+![Q4 - Suppression de la protection](captures/Partie5-Securite-GRUB/Q4_Suppression_Protection_GRUB.png)
 
 ---
 
 ## 8. Difficultés rencontrées
 
-Pendant la réalisation du TP, plusieurs difficultés ont été rencontrées :
-
-- **Affichage du menu GRUB :** le menu était parfois masqué au démarrage. Il a fallu intervenir pour afficher le menu et accéder aux entrées.
-- **Paramètre GRUB_DEFAULT :** la valeur `1` sélectionnait l'entrée de récupération au lieu du démarrage normal. La valeur finale a donc été réglée sur `0`.
-- **Permissions :** certaines commandes nécessitaient les privilèges administrateur. L'utilisation de `sudo` a permis d'accéder aux fichiers protégés.
-- **Authentification GRUB :** une première tentative d'authentification n'a pas fonctionné. Après avoir reconfiguré le mot de passe, l'accès à l'éditeur a été vérifié.
-
-Ces difficultés ont permis de mieux comprendre la configuration et le fonctionnement de GRUB2 sous Red Hat Enterprise Linux 9.
+- **Affichage du menu GRUB :** le menu était parfois masqué au démarrage ; il a fallu intervenir pour l'afficher.
+- **Paramètre `GRUB_DEFAULT` :** la valeur `1` sélectionnait l'entrée de récupération ; la valeur finale est `0`.
+- **Permissions :** certaines commandes nécessitaient `sudo`.
+- **Authentification GRUB :** une première tentative a échoué ; après reconfiguration du mot de passe, l'accès à l'éditeur a été vérifié.
 
 ---
 
 ## 9. Conclusion
 
-Ce TP m'a permis de découvrir et de manipuler le gestionnaire de démarrage GRUB2 sous Red Hat Enterprise Linux 9.
-
-J'ai appris à explorer les fichiers de démarrage, à modifier les paramètres de configuration, à ajouter des entrées personnalisées et à régénérer la configuration GRUB2.
-
-J'ai également réalisé la réinitialisation du mot de passe root à partir du mode de récupération et la protection de GRUB2 par mot de passe.
-
-Ce travail pratique m'a permis de mieux comprendre l'importance de GRUB2 dans le processus de démarrage Linux ainsi que les mécanismes de configuration et de sécurité du système.
+Ce TP m'a permis de manipuler GRUB2 sous Red Hat Enterprise Linux 9 : exploration des fichiers de démarrage, modification des paramètres, ajout d'entrées personnalisées et régénération de la configuration. J'ai aussi réinitialisé le mot de passe root depuis le mode de récupération et protégé GRUB2 par mot de passe, ce qui m'a permis de mieux comprendre son rôle dans le démarrage de Linux ainsi que ses mécanismes de sécurité.
