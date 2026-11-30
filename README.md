@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Module** | Administration Unix, 4IIR, EMSI |
-| **Professeure** | Mme Berraho Sanae |
+| **Professeure** | M.Noreddine Abghour |
 | **Étudiante** | Fatima-Zahra Mahraja |
 | **Année** | 2026/2027 |
 | **Environnement** | Red Hat Enterprise Linux 9.8 (VMware Workstation), systemd 252 (252-67.el9_8.2), noyau `5.14.0-687.5.3.el9_8.x86_64` |
