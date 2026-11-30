@@ -1,0 +1,15 @@
+--- configs/40_custom.avant	2026-11-30 20:26:56.467510902 +0100
++++ configs/40_custom.apres	2026-11-30 20:26:56.493511146 +0100
+@@ -3,3 +3,12 @@
+ # This file provides an easy way to add custom menu entries.  Simply type the
+ # menu entries you want to add after this comment.  Be careful not to change
+ # the 'exec tail' line above.
++menuentry "Redemarrer" {
++    echo "Redemarrage du systeme..."
++    reboot
++}
++
++menuentry "Arreter le systeme" {
++    echo "Arret du systeme..."
++    halt
++}

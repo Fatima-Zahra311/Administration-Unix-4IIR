@@ -1,0 +1,7 @@
+25:if [ x"${feature_menuentry_id}" = xy ]; then
+26:  menuentry_id_option="--id"
+28:  menuentry_id_option=""
+31:export menuentry_id_option
+202:	menuentry 'UEFI Firmware Settings' $menuentry_id_option 'uefi-firmware' {
+215:menuentry "Redemarrer" {
+220:menuentry "Arreter le systeme" {

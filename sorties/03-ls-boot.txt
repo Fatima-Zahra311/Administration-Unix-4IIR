@@ -1,0 +1,19 @@
+===== CONTENU DE /boot =====
+total 402272
+-rw-r--r--. 1 root root    239673 May  9  2026 config-5.14.0-687.5.3.el9_8.x86_64
+drwx------. 3 root root      4096 Jan  1  1970 efi
+drwx------. 3 root root        50 Nov 30 20:25 grub2
+-rw-------. 1 root root 269770593 Oct 22 13:33 initramfs-0-rescue-100ffabd21f94f05a20a7ede563e4d4c.img
+-rw-------. 1 root root  62797754 Oct 22 13:39 initramfs-5.14.0-687.5.3.el9_8.x86_64.img
+-rw-------. 1 root root  39204864 Oct 22 13:47 initramfs-5.14.0-687.5.3.el9_8.x86_64kdump.img
+drwxr-xr-x. 3 root root        21 Oct 22 13:27 loader
+lrwxrwxrwx. 1 root root        51 Oct 22 13:29 symvers-5.14.0-687.5.3.el9_8.x86_64.gz -> /lib/modules/5.14.0-687.5.3.el9_8.x86_64/symvers.gz
+-rw-------. 1 root root   9540298 May  9  2026 System.map-5.14.0-687.5.3.el9_8.x86_64
+-rwxr-xr-x. 1 root root  15178544 Oct 22 13:31 vmlinuz-0-rescue-100ffabd21f94f05a20a7ede563e4d4c
+-rwxr-xr-x. 1 root root  15178544 May  9  2026 vmlinuz-5.14.0-687.5.3.el9_8.x86_64
+
+===== CONTENU DE /boot/grub2 =====
+total 12
+drwx------. 2 root root   25 Oct 22 13:27 fonts
+-rw-------. 1 root root 6755 Nov 30 19:39 grub.cfg
+-rw-------. 1 root root 1024 Nov 30 20:25 grubenv
