@@ -1,0 +1,16 @@
+[connection]
+id=ens160-dhcp
+uuid=b15196ff-91b3-4151-8c74-fe0ab4491669
+type=ethernet
+interface-name=ens160
+
+[ethernet]
+
+[ipv4]
+method=auto
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]
